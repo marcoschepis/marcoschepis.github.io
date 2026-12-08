@@ -1,30 +1,499 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <title>I miei siti</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projects</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230969da'/%3E%3Cg fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 8v16'/%3E%3Cpath d='M13.5 11v13'/%3E%3Cpath d='M18 9.5v14.5'/%3E%3Cpath d='m21.5 9.5 3 14.5'/%3E%3C/g%3E%3C/svg%3E"
+  />
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-hover: #f3f4f6;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --text-muted: #656d76;
+      --accent: #0969da;
+      --accent-hover: #0550ae;
+      --badge-bg: #ddf4ff;
+      --badge-text: #0969da;
+      --shadow: 0 2px 8px rgba(31, 35, 40, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --surface: #161b22;
+        --surface-hover: #1f242c;
+        --border: #30363d;
+        --text: #e6edf3;
+        --text-muted: #848d97;
+        --accent: #58a6ff;
+        --accent-hover: #79c0ff;
+        --badge-bg: rgba(56, 139, 253, 0.15);
+        --badge-text: #58a6ff;
+        --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2.5rem 1.25rem;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .count-badge {
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .search-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    input[type="search"] {
+      width: 100%;
+      padding: 0.7rem 1rem 0.7rem 2.6rem;
+      font-size: 0.95rem;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="search"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--badge-bg);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.25rem;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+    }
+
+    .repo-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      object-fit: contain;
+      border: 1px solid var(--border);
+      background: var(--surface-hover);
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .fallback-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .lang-tag {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 0.12rem 0.5rem;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .card-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.75rem;
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #ffffff;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--surface-hover);
+    }
+
+    .status-msg {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 3rem 1rem;
+      grid-column: 1 / -1;
+    }
+  </style>
 </head>
 <body>
-  <h1>I miei progetti pubblicati</h1>
-  <ul id="lista-siti">Caricamento...</ul>
+  <div class="container">
+    <header>
+      <div class="header-top">
+        <h1>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          I miei siti
+          <span class="count-badge" id="counter">0</span>
+        </h1>
+      </div>
+
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="search" id="search" placeholder="Filtra per nome, descrizione o linguaggio..." autocomplete="off" />
+      </div>
+    </header>
+
+    <main class="grid" id="grid">
+      <div class="status-msg">Caricamento progetti da GitHub...</div>
+    </main>
+  </div>
 
   <script>
-    const username = "marcoschepis"; // Sostituisci con il tuo username GitHub
+    const username = "marcoschepis";
 
-    fetch(`https://api.github.com/users/${username}/repos?per_page=100&sort=updated`)
-      .then(res => res.json())
+    // Override manuale opzionale se un sito usa un dominio esterno con blocco CORS o un percorso particolare
+    const customLogos = {};
+
+    const grid = document.getElementById("grid");
+    const searchInput = document.getElementById("search");
+    const counter = document.getElementById("counter");
+    let allSites = [];
+
+    const iconExternal = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>`;
+    const iconGitHub = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>`;
+
+    function formatDate(isoString) {
+      return new Date(isoString).toLocaleDateString("it-IT", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      });
+    }
+
+    function getSiteUrl(repo) {
+      return repo.homepage && repo.homepage.trim() !== ""
+        ? repo.homepage.trim()
+        : `https://${username}.github.io/${repo.name}/`;
+    }
+
+    function getFallbackCandidates(siteUrl) {
+      const cleanUrl = siteUrl.endsWith("/") ? siteUrl : `${siteUrl}/`;
+      return [
+        `${cleanUrl}favicon.ico`,
+        `${cleanUrl}favicon.png`,
+        `${cleanUrl}favicon.svg`,
+        `${cleanUrl}apple-touch-icon.png`,
+        `${cleanUrl}icon.png`
+      ];
+    }
+
+    async function extractFaviconFromPage(siteUrl) {
+      try {
+        const res = await fetch(siteUrl, { cache: "no-store" });
+        if (!res.ok) return [];
+        const html = await res.text();
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const links = Array.from(doc.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="shortcut icon"]'));
+        const resolved = [];
+
+        for (const link of links) {
+          const href = link.getAttribute("href");
+          if (!href) continue;
+          if (href.startsWith("data:")) {
+            resolved.push(href);
+          } else {
+            try {
+              resolved.push(new URL(href, res.url || siteUrl).href);
+            } catch (_) {}
+          }
+        }
+        return resolved;
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function attachLogo(img, fallback, repo, siteUrl) {
+      const candidates = [];
+      if (customLogos[repo.name]) {
+        candidates.push(customLogos[repo.name]);
+      }
+
+      let index = 0;
+      const tryNext = () => {
+        if (index < candidates.length) {
+          img.src = candidates[index++];
+        } else {
+          img.style.display = "none";
+          fallback.style.display = "inline-flex";
+        }
+      };
+
+      img.addEventListener("error", tryNext);
+
+      (async () => {
+        const pageIcons = await extractFaviconFromPage(siteUrl);
+        const defaults = getFallbackCandidates(siteUrl);
+        for (const url of [...pageIcons, ...defaults]) {
+          if (!candidates.includes(url)) {
+            candidates.push(url);
+          }
+        }
+        tryNext();
+      })();
+    }
+
+    function render(sites) {
+      counter.textContent = sites.length;
+      grid.innerHTML = "";
+
+      if (sites.length === 0) {
+        grid.innerHTML = `<div class="status-msg">Nessun sito trovato.</div>`;
+        return;
+      }
+
+      sites.forEach(repo => {
+        const siteUrl = getSiteUrl(repo);
+        const initial = repo.name.charAt(0).toUpperCase();
+
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const topDiv = document.createElement("div");
+
+        const headerDiv = document.createElement("div");
+        headerDiv.className = "card-header";
+
+        const titleWrap = document.createElement("div");
+        titleWrap.className = "card-title-wrap";
+
+        const img = document.createElement("img");
+        img.className = "repo-logo";
+        img.alt = `Logo ${repo.name}`;
+
+        const fallback = document.createElement("span");
+        fallback.className = "fallback-icon";
+        fallback.style.display = "none";
+        fallback.textContent = initial;
+
+        attachLogo(img, fallback, repo, siteUrl);
+
+        const h2 = document.createElement("h2");
+        h2.className = "card-title";
+        h2.textContent = repo.name;
+
+        titleWrap.append(img, fallback, h2);
+        headerDiv.appendChild(titleWrap);
+
+        if (repo.language) {
+          const langSpan = document.createElement("span");
+          langSpan.className = "lang-tag";
+          langSpan.textContent = repo.language;
+          headerDiv.appendChild(langSpan);
+        }
+
+        const descP = document.createElement("p");
+        descP.className = "card-desc";
+        descP.textContent = repo.description || "Nessuna descrizione disponibile.";
+
+        const metaDiv = document.createElement("div");
+        metaDiv.className = "card-meta";
+        metaDiv.textContent = `Aggiornato il ${formatDate(repo.pushed_at)}`;
+
+        topDiv.append(headerDiv, descP, metaDiv);
+
+        const actionsDiv = document.createElement("div");
+        actionsDiv.className = "card-actions";
+        actionsDiv.innerHTML = `
+          <a class="btn btn-primary" href="${siteUrl}" target="_blank" rel="noopener noreferrer">
+            ${iconExternal}
+            Apri sito
+          </a>
+          <a class="btn btn-secondary" href="${repo.html_url}" target="_blank" rel="noopener noreferrer">
+            ${iconGitHub}
+            Repo Git
+          </a>
+        `;
+
+        card.append(topDiv, actionsDiv);
+        grid.appendChild(card);
+      });
+    }
+
+    searchInput.addEventListener("input", (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      const filtered = allSites.filter(repo =>
+        repo.name.toLowerCase().includes(q) ||
+        (repo.description && repo.description.toLowerCase().includes(q)) ||
+        (repo.language && repo.language.toLowerCase().includes(q))
+      );
+      render(filtered);
+    });
+
+    fetch(`https://api.github.com/users/${username}/repos?per_page=100&sort=pushed`)
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
       .then(repos => {
-        const lista = document.getElementById("lista-siti");
-        lista.innerHTML = "";
-
-        repos
-          .filter(repo => repo.has_pages && repo.name.toLowerCase() !== `${username.toLowerCase()}.github.io`)
-          .forEach(repo => {
-            const url = repo.homepage || `https://${username}.github.io/${repo.name}/`;
-            const li = document.createElement("li");
-            li.innerHTML = `<a href="${url}" target="_blank">${repo.name}</a>${repo.description ? ` — ${repo.description}` : ""}`;
-            lista.appendChild(li);
-          });
+        if (!Array.isArray(repos)) throw new Error("Risposta non valida da GitHub");
+        allSites = repos.filter(repo =>
+          repo.has_pages &&
+          repo.name.toLowerCase() !== `${username.toLowerCase()}.github.io`
+        );
+        render(allSites);
+      })
+      .catch(err => {
+        grid.innerHTML = `<div class="status-msg">Impossibile caricare i repository (${err.message}).</div>`;
       });
   </script>
 </body>
