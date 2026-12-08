@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>I miei siti</title>
+</head>
+<body>
+  <h1>I miei progetti pubblicati</h1>
+  <ul id="lista-siti">Caricamento...</ul>
+
+  <script>
+    const username = "marcoschepis"; // Sostituisci con il tuo username GitHub
+
+    fetch(`https://api.github.com/users/${username}/repos?per_page=100&sort=updated`)
+      .then(res => res.json())
+      .then(repos => {
+        const lista = document.getElementById("lista-siti");
+        lista.innerHTML = "";
+
+        repos
+          .filter(repo => repo.has_pages && repo.name.toLowerCase() !== `${username.toLowerCase()}.github.io`)
+          .forEach(repo => {
+            const url = repo.homepage || `https://${username}.github.io/${repo.name}/`;
+            const li = document.createElement("li");
+            li.innerHTML = `<a href="${url}" target="_blank">${repo.name}</a>${repo.description ? ` — ${repo.description}` : ""}`;
+            lista.appendChild(li);
+          });
+      });
+  </script>
+</body>
+</html>
