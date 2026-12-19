@@ -2,15 +2,111 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Projects</title>
+
+  <!-- PWA: colore barra di sistema in base al tema -->
   <meta name="theme-color" content="#f6f8fa" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Projects" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+  <!-- Favicon adattivo (chiaro/scuro) -->
   <link
     rel="icon"
     type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3E.bg%7Bfill:%230969da%7D.fg%7Bstroke:%23fff%7D@media (prefers-color-scheme:dark)%7B.bg%7Bfill:%23161b22%7D.fg%7Bstroke:%2358a6ff%7D%7D%3C/style%3E%3Crect class='bg' width='32' height='32' rx='8'/%3E%3Cg class='fg' fill='none' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 8v16'/%3E%3Cpath d='M13.5 11v13'/%3E%3Cpath d='M18 9.5v14.5'/%3E%3Cpath d='m21.5 9.5 3 14.5'/%3E%3C/g%3E%3C/svg%3E"
   />
+
+  <!-- Manifest + apple-touch-icon: generati dallo script qui sotto in base al tema del telefono -->
+  <script>
+    (function () {
+      const mq = window.matchMedia("(prefers-color-scheme: dark)");
+      const palette = {
+        light: { bg: "#0969da", fg: "#ffffff", page: "#f6f8fa" },
+        dark: { bg: "#161b22", fg: "#58a6ff", page: "#0d1117" }
+      };
+      const glyph =
+        '<path d="M9 8v16"/><path d="M13.5 11v13"/><path d="M18 9.5v14.5"/><path d="m21.5 9.5 3 14.5"/>';
+
+      const makeSvg = (bg, fg, radius) =>
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">` +
+        (bg ? `<rect width="32" height="32" rx="${radius}" fill="${bg}"/>` : "") +
+        `<g fill="none" stroke="${fg}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${glyph}</g></svg>`;
+
+      const toPng = (svg, size) =>
+        new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement("canvas");
+            c.width = c.height = size;
+            c.getContext("2d").drawImage(img, 0, 0, size, size);
+            resolve(c.toDataURL("image/png"));
+          };
+          img.onerror = reject;
+          img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+        });
+
+      function setLink(rel, attrs) {
+        let el = document.head.querySelector(`link[rel="${rel}"][data-dynamic]`);
+        if (!el) {
+          el = document.createElement("link");
+          el.rel = rel;
+          el.setAttribute("data-dynamic", "");
+          document.head.appendChild(el);
+        }
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+      }
+
+      let manifestUrl = null;
+
+      async function apply() {
+        try {
+          const p = palette[mq.matches ? "dark" : "light"];
+          const [any192, any512, mask512, mono512, touch180] = await Promise.all([
+            toPng(makeSvg(p.bg, p.fg, 8), 192),
+            toPng(makeSvg(p.bg, p.fg, 8), 512),
+            toPng(makeSvg(p.bg, p.fg, 0), 512),
+            toPng(makeSvg(null, "#000000", 0), 512),
+            toPng(makeSvg(p.bg, p.fg, 0), 180)
+          ]);
+
+          setLink("apple-touch-icon", { href: touch180, sizes: "180x180" });
+
+          const manifest = {
+            name: "Projects",
+            short_name: "Projects",
+            description: "I miei siti pubblicati su GitHub Pages",
+            start_url: location.href.split("#")[0],
+            scope: new URL("./", location.href).href,
+            display: "standalone",
+            background_color: p.page,
+            theme_color: p.page,
+            icons: [
+              { src: any192, sizes: "192x192", type: "image/png", purpose: "any" },
+              { src: any512, sizes: "512x512", type: "image/png", purpose: "any" },
+              { src: mask512, sizes: "512x512", type: "image/png", purpose: "maskable" },
+              { src: mono512, sizes: "512x512", type: "image/png", purpose: "monochrome" }
+            ]
+          };
+
+          const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+          const url = URL.createObjectURL(blob);
+          setLink("manifest", { href: url });
+          if (manifestUrl) URL.revokeObjectURL(manifestUrl);
+          manifestUrl = url;
+        } catch (_) {
+          /* icone dinamiche non disponibili: resta il favicon adattivo */
+        }
+      }
+
+      apply();
+      mq.addEventListener("change", apply);
+    })();
+  </script>
+
   <style>
     :root {
       --bg: #f6f8fa;
@@ -54,6 +150,8 @@
       color: var(--text);
       line-height: 1.5;
       padding: 2.5rem 1.25rem;
+      padding-top: calc(2.5rem + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(2.5rem + env(safe-area-inset-bottom, 0px));
     }
 
     .container {
